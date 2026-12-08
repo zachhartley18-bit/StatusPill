@@ -1,0 +1,36 @@
+name: Build Status Pill IPA
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip source
+        run: unzip -o StatusPill.zip
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build unsigned app
+        run: |
+          set -o pipefail
+          xcodebuild -project StatusPill.xcodeproj -scheme StatusPill \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tee xcodebuild.log
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/StatusPill.app Payload/
+          test -d Payload/StatusPill.app/PlugIns/PillWidget.appex
+          zip -qry StatusPill-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StatusPill-ipa
+          path: StatusPill-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: xcodebuild.log
