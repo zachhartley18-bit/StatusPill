@@ -12,7 +12,7 @@ final class PillController: NSObject, ObservableObject {
 
     private let location = CLLocationManager()
     private var timer: Timer?
-    private var activity: Activity<PillAttributes>?
+    private var activity: Activity<PillAttributes>?   // the weather circle
 
     private var temperature: Int?
     private var condition = ""
@@ -38,7 +38,7 @@ final class PillController: NSObject, ObservableObject {
     func resumeIfNeeded() {
         describePermission()
         guard UserDefaults.standard.bool(forKey: enabledKey) else { return }
-        activity = Activity<PillAttributes>.activities.first { $0.activityState == .active }
+        activity = Activity<PillAttributes>.activities.first { $0.attributes.kind == .weather && $0.activityState == .active }
         keepAlive()
     }
 
@@ -56,8 +56,14 @@ final class PillController: NSObject, ObservableObject {
         let state = makeState()
         do {
             activity = try Activity.request(
-                attributes: PillAttributes(),
+                attributes: PillAttributes(kind: .weather),
                 content: content(state),
+                pushType: nil
+            )
+            // The search circle never changes, so it only needs to be started.
+            _ = try Activity.request(
+                attributes: PillAttributes(kind: .search),
+                content: ActivityContent(state: state, staleDate: nil),
                 pushType: nil
             )
         } catch {
