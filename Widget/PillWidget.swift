@@ -59,7 +59,7 @@ struct PillLiveActivity: Widget {
             Circle().fill(PillColors.disc)
             content
         }
-        .padding(-2)
+        .padding(PillColors.bleed)
     }
 
     private var searchIcon: some View {
@@ -75,10 +75,13 @@ private func temperatureText(_ state: PillAttributes.ContentState, stale: Bool) 
     return state.temperature.map { "\($0)°" } ?? "–°"
 }
 
-/// Sampled from the wallpaper near the Island (#DAC8B6), with a dark maroon for text.
+/// Sampled from the wallpaper near the Island (#DAC8B6), with black text.
 enum PillColors {
     static let disc = Color(red: 218 / 255, green: 200 / 255, blue: 182 / 255)
-    static let ink = Color(red: 0.23, green: 0.06, blue: 0.08)
+    static let ink = Color.black
+    /// How far the colored disc pushes out toward the black rim. More negative = bigger.
+    /// If the edge looks cut off, move it back toward 0.
+    static let bleed: CGFloat = -6
 }
 
 private extension View {
