@@ -40,22 +40,32 @@ struct PillLiveActivity: Widget {
                     }
                 }
             } compactLeading: {
-                if weather { Text(temp).pillStyle() } else { searchIcon }
+                disc(weather ? AnyView(Text(temp).discText()) : AnyView(searchIcon))
             } compactTrailing: {
                 EmptyView()
             } minimal: {
-                if weather { Text(temp).pillStyle() } else { searchIcon }
+                disc(weather ? AnyView(Text(temp).discText()) : AnyView(searchIcon))
             }
             // A tap uses the link on the whole Island, not on its parts.
             .widgetURL(weather ? PillLink.home : PillLink.search)
             // The ring around the circle. Change these two colors to taste.
-            .keylineTint(weather ? Color(red: 1.0, green: 0.70, blue: 0.25) : .white.opacity(0.6))
+            .keylineTint(PillColors.disc)
         }
+    }
+
+    /// A colored circle that fills the Island's circle, with dark text on top.
+    private func disc(_ content: AnyView) -> some View {
+        ZStack {
+            Circle().fill(PillColors.disc)
+            content
+        }
+        .padding(-2)
     }
 
     private var searchIcon: some View {
         Image(systemName: "magnifyingglass")
-            .pillStyle()
+            .font(.system(size: 15, weight: .medium))
+            .foregroundStyle(PillColors.ink)
             .accessibilityLabel("Search")
     }
 }
@@ -65,7 +75,17 @@ private func temperatureText(_ state: PillAttributes.ContentState, stale: Bool) 
     return state.temperature.map { "\($0)°" } ?? "–°"
 }
 
+/// Sampled from the wallpaper near the Island (#DAC8B6), with a dark maroon for text.
+enum PillColors {
+    static let disc = Color(red: 218 / 255, green: 200 / 255, blue: 182 / 255)
+    static let ink = Color(red: 0.23, green: 0.06, blue: 0.08)
+}
+
 private extension View {
+    func discText() -> some View {
+        font(.system(size: 14, weight: .medium)).foregroundStyle(PillColors.ink)
+    }
+
     func pillStyle() -> some View {
         // San Francisco Regular, as in the InstaLauncher list.
         font(.system(size: 15, weight: .regular))
