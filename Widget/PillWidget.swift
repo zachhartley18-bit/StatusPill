@@ -1,0 +1,80 @@
+import ActivityKit
+import SwiftUI
+import WidgetKit
+
+@main
+struct PillWidgetBundle: WidgetBundle {
+    var body: some Widget { PillLiveActivity() }
+}
+
+struct PillLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: PillAttributes.self) { context in
+            // Lock Screen card
+            PillDetail(state: context.state, stale: context.isStale)
+                .padding(16)
+                .activityBackgroundTint(.black)
+                .activitySystemActionForegroundColor(.white)
+        } dynamicIsland: { context in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack(spacing: 12) {
+                        PillDetail(state: context.state, stale: context.isStale)
+                        Button(intent: OpenSearchIntent()) {
+                            Label("Search", systemImage: "magnifyingglass")
+                                .pillStyle()
+                                .frame(maxWidth: .infinity, minHeight: 36)
+                                .background(.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
+                        }
+                    }
+                    .padding(.horizontal, 8)
+                }
+            } compactLeading: {
+                Text(temperatureText(context.state, stale: context.isStale))
+                    .pillStyle()
+                    .widgetURL(PillLink.home)
+            } compactTrailing: {
+                Image(systemName: "magnifyingglass")
+                    .pillStyle()
+                    .accessibilityLabel("Search")
+                    .widgetURL(PillLink.search)
+            } minimal: {
+                Text(temperatureText(context.state, stale: context.isStale))
+                    .pillStyle()
+            }
+        }
+    }
+}
+
+private func temperatureText(_ state: PillAttributes.ContentState, stale: Bool) -> String {
+    if stale { return "–°" }
+    return state.temperature.map { "\($0)°" } ?? "–°"
+}
+
+private extension View {
+    func pillStyle() -> some View {
+        // San Francisco Regular, as in the InstaLauncher list.
+        font(.system(size: 15, weight: .regular))
+            .foregroundStyle(.white)
+    }
+}
+
+struct PillDetail: View {
+    let state: PillAttributes.ContentState
+    let stale: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(Date(), format: .dateTime.weekday(.wide).month(.abbreviated).day())
+            HStack(alignment: .firstTextBaseline) {
+                Text(temperatureText(state, stale: stale))
+                    .font(.system(size: 30, weight: .regular))
+                Spacer()
+                Text(stale ? "Paused" : state.condition)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .font(.system(size: 17, weight: .regular))
+        .foregroundStyle(.white)
+    }
+}
