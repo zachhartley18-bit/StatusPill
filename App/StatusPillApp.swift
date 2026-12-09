@@ -55,7 +55,8 @@ struct ContentView: View {
             if searchMode { Color.black.ignoresSafeArea() }
         }
         .onOpenURL { url in
-            guard url.host == PillLink.search.host else { return }
+            // Only reached if iOS delivers the search tap to this app instead of the launcher.
+            guard url.scheme == PillLink.launcher.scheme || url.host == PillLink.search.host else { return }
             searchMode = true
             handOff()
         }
