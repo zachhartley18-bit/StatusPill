@@ -2,7 +2,7 @@ import ActivityKit
 import Foundation
 
 struct PillAttributes: ActivityAttributes {
-    enum Kind: String, Codable, Hashable { case weather, search }
+    enum Kind: String, Codable, Hashable { case weather, search, anchor }
     var kind: Kind
 
     struct ContentState: Codable, Hashable {

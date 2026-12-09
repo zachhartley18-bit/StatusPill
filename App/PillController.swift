@@ -54,6 +54,21 @@ final class PillController: NSObject, ObservableObject {
 
         let old = Activity<PillAttributes>.activities
         let state = makeState()
+
+        // The empty "anchor" goes first so it holds the wide middle slot, which pushes
+        // the weather and search activities out as circles on either side. If iOS puts
+        // them in the wrong order, move this block below the other two.
+        var anchorResult = "ok"
+        do {
+            _ = try Activity.request(
+                attributes: PillAttributes(kind: .anchor),
+                content: ActivityContent(state: state, staleDate: nil),
+                pushType: nil
+            )
+        } catch {
+            anchorResult = "failed (\(error.localizedDescription))"
+        }
+        try? await Task.sleep(nanoseconds: 400_000_000)
         do {
             activity = try Activity.request(
                 attributes: PillAttributes(kind: .weather),
@@ -79,7 +94,7 @@ final class PillController: NSObject, ObservableObject {
             await item.end(nil, dismissalPolicy: .immediate)
         }
         let active = Activity<PillAttributes>.activities.filter { $0.activityState == .active }.count
-        status = "Weather ok, search \(searchResult), \(active) active"
+        status = "Anchor \(anchorResult), weather ok, search \(searchResult), \(active) active"
     }
 
     func stop() async {

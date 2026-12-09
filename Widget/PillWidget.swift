@@ -12,21 +12,25 @@ struct PillLiveActivity: Widget {
         ActivityConfiguration(for: PillAttributes.self) { context in
             // Lock Screen card
             Group {
-                if context.attributes.kind == .weather {
-                    PillDetail(state: context.state, stale: context.isStale)
-                } else {
-                    Label("Search", systemImage: "magnifyingglass").pillStyle()
+                switch context.attributes.kind {
+                case .weather: PillDetail(state: context.state, stale: context.isStale)
+                case .search: Label("Search", systemImage: "magnifyingglass").pillStyle()
+                case .anchor: Color.clear.frame(height: 1)   // empty, so it adds no visible card
                 }
             }
-            .padding(16)
+            .padding(context.attributes.kind == .anchor ? 0 : 16)
             .activityBackgroundTint(.black)
             .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
-            let weather = context.attributes.kind == .weather
+            let kind = context.attributes.kind
+            let weather = kind == .weather
+            let anchor = kind == .anchor
             let temp = temperatureText(context.state, stale: context.isStale)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
-                    if weather {
+                    if anchor {
+                        EmptyView()
+                    } else if weather {
                         PillDetail(state: context.state, stale: context.isStale)
                             .padding(.horizontal, 8)
                     } else {
@@ -41,7 +45,9 @@ struct PillLiveActivity: Widget {
                 }
             } compactLeading: {
                 // Compact is a plain rectangle on black, so no disc here.
-                if weather {
+                if anchor {
+                    EmptyView()
+                } else if weather {
                     Text(temp).pillStyle()
                 } else {
                     Image(systemName: "magnifyingglass").pillStyle()
@@ -49,10 +55,14 @@ struct PillLiveActivity: Widget {
             } compactTrailing: {
                 EmptyView()
             } minimal: {
-                disc(weather ? AnyView(Text(temp).discText()) : AnyView(searchIcon))
+                if anchor {
+                    EmptyView()
+                } else {
+                    disc(weather ? AnyView(Text(temp).discText()) : AnyView(searchIcon))
+                }
             }
             // A tap uses the link on the whole Island, not on its parts.
-            .widgetURL(weather ? PillLink.home : PillLink.search)
+            .widgetURL(kind == .search ? PillLink.search : PillLink.home)
             // The ring around the circle. Change these two colors to taste.
             .keylineTint(PillColors.disc)
         }
