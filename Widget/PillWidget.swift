@@ -81,7 +81,7 @@ enum PillColors {
     static let ink = Color.black
     /// How far the colored disc pushes out toward the black rim. More negative = bigger.
     /// If the edge looks cut off, move it back toward 0.
-    static let bleed: CGFloat = -6
+    static let bleed: CGFloat = -12
 }
 
 private extension View {
