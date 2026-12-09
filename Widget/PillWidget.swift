@@ -11,38 +11,52 @@ struct PillLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PillAttributes.self) { context in
             // Lock Screen card
-            PillDetail(state: context.state, stale: context.isStale)
-                .padding(16)
-                .activityBackgroundTint(.black)
-                .activitySystemActionForegroundColor(.white)
+            Group {
+                if context.attributes.kind == .weather {
+                    PillDetail(state: context.state, stale: context.isStale)
+                } else {
+                    Label("Search", systemImage: "magnifyingglass").pillStyle()
+                }
+            }
+            .padding(16)
+            .activityBackgroundTint(.black)
+            .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
-            DynamicIsland {
+            let weather = context.attributes.kind == .weather
+            let temp = temperatureText(context.state, stale: context.isStale)
+            return DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 12) {
+                    if weather {
                         PillDetail(state: context.state, stale: context.isStale)
+                            .padding(.horizontal, 8)
+                    } else {
                         Button(intent: OpenSearchIntent()) {
                             Label("Search", systemImage: "magnifyingglass")
                                 .pillStyle()
                                 .frame(maxWidth: .infinity, minHeight: 36)
                                 .background(.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
                         }
+                        .padding(.horizontal, 8)
                     }
-                    .padding(.horizontal, 8)
                 }
             } compactLeading: {
-                Text(temperatureText(context.state, stale: context.isStale))
-                    .pillStyle()
+                if weather { Text(temp).pillStyle() } else { searchIcon }
             } compactTrailing: {
-                Image(systemName: "magnifyingglass")
-                    .pillStyle()
-                    .accessibilityLabel("Search")
+                EmptyView()
             } minimal: {
-                Text(temperatureText(context.state, stale: context.isStale))
-                    .pillStyle()
+                if weather { Text(temp).pillStyle() } else { searchIcon }
             }
-            // A compact tap uses the link on the whole Island, not on its parts.
-            .widgetURL(PillLink.search)
+            // A tap uses the link on the whole Island, not on its parts.
+            .widgetURL(weather ? PillLink.home : PillLink.search)
+            // The ring around the circle. Change these two colors to taste.
+            .keylineTint(weather ? Color(red: 1.0, green: 0.70, blue: 0.25) : .white.opacity(0.6))
         }
+    }
+
+    private var searchIcon: some View {
+        Image(systemName: "magnifyingglass")
+            .pillStyle()
+            .accessibilityLabel("Search")
     }
 }
 

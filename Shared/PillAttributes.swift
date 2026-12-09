@@ -2,6 +2,9 @@ import ActivityKit
 import Foundation
 
 struct PillAttributes: ActivityAttributes {
+    enum Kind: String, Codable, Hashable { case weather, search }
+    var kind: Kind
+
     struct ContentState: Codable, Hashable {
         var temperature: Int?
         var condition: String
