@@ -60,20 +60,26 @@ final class PillController: NSObject, ObservableObject {
                 content: content(state),
                 pushType: nil
             )
-            // The search circle never changes, so it only needs to be started.
+        } catch {
+            status = "Could not start: \(error.localizedDescription)"
+            throw error
+        }
+        // The search circle never changes, so it only needs to be started.
+        var searchResult = "ok"
+        do {
             _ = try Activity.request(
                 attributes: PillAttributes(kind: .search),
                 content: ActivityContent(state: state, staleDate: nil),
                 pushType: nil
             )
         } catch {
-            status = "Could not start: \(error.localizedDescription)"
-            throw error
+            searchResult = "failed (\(error.localizedDescription))"
         }
         for item in old {
             await item.end(nil, dismissalPolicy: .immediate)
         }
-        status = "Running"
+        let active = Activity<PillAttributes>.activities.filter { $0.activityState == .active }.count
+        status = "Weather ok, search \(searchResult), \(active) active"
     }
 
     func stop() async {

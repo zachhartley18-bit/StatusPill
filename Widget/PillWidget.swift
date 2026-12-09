@@ -40,7 +40,12 @@ struct PillLiveActivity: Widget {
                     }
                 }
             } compactLeading: {
-                disc(weather ? AnyView(Text(temp).discText()) : AnyView(searchIcon))
+                // Compact is a plain rectangle on black, so no disc here.
+                if weather {
+                    Text(temp).pillStyle()
+                } else {
+                    Image(systemName: "magnifyingglass").pillStyle()
+                }
             } compactTrailing: {
                 EmptyView()
             } minimal: {
