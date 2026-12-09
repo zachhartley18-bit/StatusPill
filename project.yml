@@ -21,7 +21,6 @@ targets:
         CFBundleDisplayName: Status Pill
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        LSApplicationQueriesSchemes: [actionlauncher]
         NSSupportsLiveActivities: true
         NSSupportsLiveActivitiesFrequentUpdates: true
         UIBackgroundModes: [location]

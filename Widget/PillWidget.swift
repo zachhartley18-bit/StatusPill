@@ -14,7 +14,6 @@ struct PillLiveActivity: Widget {
             Group {
                 switch context.attributes.kind {
                 case .weather: PillDetail(state: context.state, stale: context.isStale)
-                case .search: Label("Search", systemImage: "magnifyingglass").pillStyle()
                 case .anchor: Color.clear.frame(height: 1)   // empty, so it adds no visible card
                 }
             }
@@ -22,50 +21,27 @@ struct PillLiveActivity: Widget {
             .activityBackgroundTint(.black)
             .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
-            let kind = context.attributes.kind
-            let weather = kind == .weather
-            let anchor = kind == .anchor
+            let anchor = context.attributes.kind == .anchor
             let temp = temperatureText(context.state, stale: context.isStale)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
                     if anchor {
                         EmptyView()
-                    } else if weather {
+                    } else {
                         PillDetail(state: context.state, stale: context.isStale)
                             .padding(.horizontal, 8)
-                    } else {
-                        Button(intent: OpenSearchIntent()) {
-                            Label("Search", systemImage: "magnifyingglass")
-                                .pillStyle()
-                                .frame(maxWidth: .infinity, minHeight: 36)
-                                .background(.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
-                        }
-                        .padding(.horizontal, 8)
                     }
                 }
             } compactLeading: {
-                if anchor {
-                    EmptyView()
-                } else if weather {
-                    Text(temp).pillStyle()
-                } else {
-                    Image(systemName: "magnifyingglass").pillStyle()
-                }
+                if !anchor { Text(temp).pillStyle() }
             } compactTrailing: {
                 EmptyView()
             } minimal: {
-                if anchor {
-                    EmptyView()
-                } else if weather {
-                    Text(temp).pillStyle()
-                } else {
-                    Image(systemName: "magnifyingglass").pillStyle()
-                }
+                if !anchor { Text(temp).pillStyle() }
             }
-            // The search activity links straight to the launcher.
-            .widgetURL(kind == .search ? PillLink.launcher : PillLink.home)
-            // The ring around the circle. Change these colors to taste.
-            .keylineTint(anchor ? Color.clear : (weather ? PillColors.weatherRing : PillColors.searchRing))
+            .widgetURL(PillLink.home)
+            // The ring around the circle. Change the color to taste.
+            .keylineTint(anchor ? Color.clear : PillColors.weatherRing)
         }
     }
 }
@@ -77,7 +53,6 @@ private func temperatureText(_ state: PillAttributes.ContentState, stale: Bool) 
 
 enum PillColors {
     static let weatherRing = Color(red: 1.0, green: 0.70, blue: 0.25)
-    static let searchRing = Color.white.opacity(0.6)
 }
 
 private extension View {
