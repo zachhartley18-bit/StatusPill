@@ -2,7 +2,7 @@ import ActivityKit
 import Foundation
 
 struct PillAttributes: ActivityAttributes {
-    enum Kind: String, Codable, Hashable { case weather, search }
+    enum Kind: String, Codable, Hashable { case weather, anchor }
     var kind: Kind
 
     struct ContentState: Codable, Hashable {
@@ -14,6 +14,4 @@ struct PillAttributes: ActivityAttributes {
 
 enum PillLink {
     static let home = URL(string: "statuspill://home")!
-    static let launcher = URL(string: "actionlauncher://open")!
-    static let search = URL(string: "statuspill://search")!   // compact tap: Status Pill hands off
 }

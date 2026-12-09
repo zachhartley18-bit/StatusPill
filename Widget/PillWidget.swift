@@ -12,61 +12,37 @@ struct PillLiveActivity: Widget {
         ActivityConfiguration(for: PillAttributes.self) { context in
             // Lock Screen card
             Group {
-                if context.attributes.kind == .weather {
-                    PillDetail(state: context.state, stale: context.isStale)
-                } else {
-                    Label("Search", systemImage: "magnifyingglass").pillStyle()
+                switch context.attributes.kind {
+                case .weather: PillDetail(state: context.state, stale: context.isStale)
+                case .anchor: Color.clear.frame(height: 1)   // empty, so it adds no visible card
                 }
             }
-            .padding(16)
+            .padding(context.attributes.kind == .anchor ? 0 : 16)
             .activityBackgroundTint(.black)
             .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
-            let weather = context.attributes.kind == .weather
+            let anchor = context.attributes.kind == .anchor
             let temp = temperatureText(context.state, stale: context.isStale)
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
-                    if weather {
+                    if anchor {
+                        EmptyView()
+                    } else {
                         PillDetail(state: context.state, stale: context.isStale)
                             .padding(.horizontal, 8)
-                    } else {
-                        Button(intent: OpenSearchIntent()) {
-                            Label("Search", systemImage: "magnifyingglass")
-                                .pillStyle()
-                                .frame(maxWidth: .infinity, minHeight: 36)
-                                .background(.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
-                        }
-                        .padding(.horizontal, 8)
                     }
                 }
             } compactLeading: {
-                disc(weather ? AnyView(Text(temp).discText()) : AnyView(searchIcon))
+                if !anchor { Text(temp).pillStyle() }
             } compactTrailing: {
                 EmptyView()
             } minimal: {
-                disc(weather ? AnyView(Text(temp).discText()) : AnyView(searchIcon))
+                if !anchor { Text(temp).pillStyle() }
             }
-            // A tap uses the link on the whole Island, not on its parts.
-            .widgetURL(weather ? PillLink.home : PillLink.search)
-            // The ring around the circle. Change these two colors to taste.
-            .keylineTint(PillColors.disc)
+            .widgetURL(PillLink.home)
+            // The ring around the circle. Change the color to taste.
+            .keylineTint(anchor ? Color.clear : PillColors.weatherRing)
         }
-    }
-
-    /// A colored circle that fills the Island's circle, with dark text on top.
-    private func disc(_ content: AnyView) -> some View {
-        ZStack {
-            Circle().fill(PillColors.disc)
-            content
-        }
-        .padding(PillColors.bleed)
-    }
-
-    private var searchIcon: some View {
-        Image(systemName: "magnifyingglass")
-            .font(.system(size: 15, weight: .medium))
-            .foregroundStyle(PillColors.ink)
-            .accessibilityLabel("Search")
     }
 }
 
@@ -75,20 +51,11 @@ private func temperatureText(_ state: PillAttributes.ContentState, stale: Bool) 
     return state.temperature.map { "\($0)°" } ?? "–°"
 }
 
-/// Sampled from the wallpaper near the Island (#DAC8B6), with black text.
 enum PillColors {
-    static let disc = Color(red: 218 / 255, green: 200 / 255, blue: 182 / 255)
-    static let ink = Color.black
-    /// How far the colored disc pushes out toward the black rim. More negative = bigger.
-    /// If the edge looks cut off, move it back toward 0.
-    static let bleed: CGFloat = -12
+    static let weatherRing = Color(red: 1.0, green: 0.70, blue: 0.25)
 }
 
 private extension View {
-    func discText() -> some View {
-        font(.system(size: 14, weight: .medium)).foregroundStyle(PillColors.ink)
-    }
-
     func pillStyle() -> some View {
         // San Francisco Regular, as in the InstaLauncher list.
         font(.system(size: 15, weight: .regular))
